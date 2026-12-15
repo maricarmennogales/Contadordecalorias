@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contador de calorías</title>
+<meta name="claude:search" content="Contador de calorías gratuito en español. Se introducen los datos personales para calcular el metabolismo basal, se apuntan las comidas con su cantidad desde una base de alimentos o productos de marca, el deporte y los pasos, y la página calcula calorías ingeridas y gastadas, el balance y da recomendaciones. Diseño en verde oscuro, dorado y blanco.">
+<meta name="description" content="Contador de calorías gratuito: metabolismo basal, comidas, deporte, pasos y recomendaciones diarias. Tus datos se quedan en tu navegador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--green:#0f3b2e;--green2:#17503f;--gold:#c9a227;--gold2:light-dark(#9c7a12,#e3c25a);--bg:light-dark(#ffffff,#0b2a21);--card:light-dark(#f4f7f5,#123629);--ink:light-dark(#10261e,#f2f5f3);--mut:light-dark(#5a6e66,#a9bdb5);--line:light-dark(#dbe5e0,#24493b);--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1e7a4c,#7fdcaa);--warn:light-dark(#9a6200,#ffc561)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.08;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+input,select{min-height:46px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);width:100%}
+button{min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+button.gold{background:var(--gold);border-color:var(--gold);color:#10261e}
+button.green{background:var(--green);border-color:var(--green);color:#fff}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.mut{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--green);color:#fff;padding:34px 0 40px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-90px;top:-90px;width:320px;height:320px;border-radius:50%;border:2px solid var(--gold);opacity:.5}
+.hero::before{content:"";position:absolute;right:30px;top:40px;width:150px;height:150px;border-radius:50%;background:var(--gold);opacity:.14}
+.hero h1{font-size:clamp(34px,7vw,56px);font-weight:700;position:relative}
+.hero h1 span{color:var(--gold)}
+.hero p{max-width:56ch;margin:12px 0 0;opacity:.9;position:relative}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;position:relative}
+.steps a{color:#fff;text-decoration:none;border:1px solid rgba(201,162,39,.6);border-radius:30px;padding:6px 14px;font-size:14px}
+.steps a b{color:var(--gold)}
+</style>
+<header class="hero"><div class="wrap">
+ <h1>Contador de <span>calorías</span></h1>
+ <p>Calcula tu metabolismo basal, apunta lo que comes y el ejercicio que haces, y descubre si hoy has comido lo que tu cuerpo necesita.</p>
+ <nav class="steps" aria-label="Pasos"><a href="#datos"><b>1</b> Tus datos</a><a href="#comidas"><b>2</b> Comidas</a><a href="#actividad"><b>3</b> Actividad</a><a href="#resultado"><b>4</b> Resultado</a></nav>
+</div></header>
+
+<style>
+section{padding:32px 0;border-bottom:1px solid var(--line)}
+.sh{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.num{flex:none;width:38px;height:38px;border-radius:50%;background:var(--green);color:var(--gold);display:grid;place-items:center;font:700 18px Outfit,sans-serif}
+:root[data-theme=dark] .num{background:var(--gold);color:var(--green)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .num{background:var(--gold);color:var(--green)}}
+.sh h2{font-size:clamp(24px,4vw,30px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+fieldset{border:0;padding:0;margin:0}
+legend{font-weight:600;font-size:15px;margin-bottom:6px;padding:0}
+.seg{display:flex;gap:8px}
+.seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label:has(input:checked){background:var(--green);color:#fff;border-color:var(--green)}
+.seg label:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.tmb{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.stat{background:var(--card);border-radius:16px;padding:16px 18px;border-top:4px solid var(--gold)}
+.stat b{display:block;font:700 clamp(30px,6vw,42px)/1.05 Outfit,sans-serif;color:var(--green)}
+:root[data-theme=dark] .stat b{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .stat b{color:var(--gold)}}
+.stat span{font-size:14px;color:var(--mut)}
+</style>
+<main>
+<section id="datos"><div class="wrap">
+ <div class="sh"><span class="num">1</span><h2>Tus datos</h2></div>
+ <div class="grid">
+  <label>Fecha de nacimiento<input type="date" id="nac"></label>
+  <fieldset><legend>Sexo</legend><div class="seg">
+   <label><input type="radio" name="sexo" value="m">Mujer</label>
+   <label><input type="radio" name="sexo" value="h">Hombre</label>
+  </div></fieldset>
+  <label>Peso (kg)<input type="number" id="peso" step="0.1" min="30" max="250" inputmode="decimal" placeholder="Ej.: 65"></label>
+  <label>Altura (cm)<input type="number" id="alt" step="1" min="120" max="230" inputmode="numeric" placeholder="Ej.: 165"></label>
+  <label>Objetivo<select id="obj"><option value="perder">Perder peso</option><option value="mantener">Mantener el peso</option><option value="ganar">Ganar músculo</option></select></label>
+ </div>
+ <div class="tmb" id="tmbBox">
+  <div class="stat"><b id="tmb">—</b><span>kcal/día de metabolismo basal (en reposo total)</span></div>
+  <div class="stat"><b id="base">—</b><span>kcal/día con vida diaria sin ejercicio</span></div>
+  <div class="stat"><b id="imc">—</b><span id="imcl">índice de masa corporal</span></div>
+ </div>
+ <p class="mut" id="datErr" role="status"></p>
+</div></section>
+
+<style>
+.search{position:relative}
+.sug{position:absolute;left:0;right:0;top:100%;z-index:5;background:var(--bg);border:1px solid var(--line);border-radius:12px;margin-top:4px;max-height:300px;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.15);display:none}
+.sug button{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:left;font-weight:500;padding:10px 12px;min-height:44px}
+.sug button:hover,.sug button.on{background:var(--card)}
+.sug small{color:var(--mut);white-space:nowrap}
+.addrow{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr) auto;gap:10px;align-items:end}
+@media(max-width:760px){.addrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.addrow .search{grid-column:1/-1}.addrow button{grid-column:1/-1}}
+.pick{margin-top:8px;font-size:14px;color:var(--mut)}
+.pick b{color:var(--ink)}
+.list{margin-top:18px}
+.meal h3{font:600 16px/1.2 Inter,sans-serif;display:flex;justify-content:space-between;padding:10px 0 4px;color:var(--gold2)}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.it .v{grid-column:1;font-size:13px;color:var(--mut)}
+.it .k{font-weight:600;white-space:nowrap}
+.it button{grid-row:span 2;min-height:40px;width:40px;padding:0;background:none}
+.more{margin-top:16px;display:grid;gap:12px}
+.more details{background:var(--card);border-radius:14px;padding:4px 16px}
+.more summary{cursor:pointer;min-height:46px;display:flex;align-items:center;font-weight:600}
+.offres{display:grid;gap:6px;margin:10px 0}
+.offres button{display:flex;justify-content:space-between;gap:10px;text-align:left;font-weight:500;background:var(--bg)}
+.empty{color:var(--mut);padding:10px 0}
+</style>
+<section id="comidas"><div class="wrap">
+ <div class="sh"><span class="num">2</span><h2>¿Qué has comido hoy?</h2></div>
+ <div class="addrow">
+  <div class="search"><label for="q">Plato, alimento o bebida</label><input id="q" autocomplete="off" placeholder="Escribe: tortilla, pan, café con leche…" role="combobox" aria-expanded="false" aria-controls="sug"><div class="sug" id="sug" role="listbox"></div></div>
+  <label>Cantidad<input type="number" id="cant" min="0" step="any" inputmode="decimal" value="1"></label>
+  <label>Medida<select id="uni"></select></label>
+  <label>Comida<select id="meal"><option value="Desayuno">Desayuno</option><option value="Media mañana">Media mañana</option><option value="Almuerzo">Almuerzo</option><option value="Merienda">Merienda</option><option value="Cena">Cena</option></select></label>
+  <button class="green" id="add">Añadir</button>
+ </div>
+ <div class="pick" id="pick">Elige un alimento de la lista para ver sus calorías.</div>
+ <div class="list" id="list"></div>
+ <div class="more">
+  <details id="offBox"><summary>Buscar un producto de marca (Open Food Facts)</summary>
+   <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><input id="offq" placeholder="Ej.: yogur griego Hacendado" style="flex:1 1 220px"><button id="offbtn">Buscar</button></div>
+   <div class="offres" id="offres"></div>
+   <p class="mut">Datos de la base abierta Open Food Facts, aportados por voluntarios: revisa que el producto coincide con el tuyo.</p>
+  </details>
+  <details><summary>¿No lo encuentras? Añádelo a mano</summary>
+   <div class="grid" style="margin:8px 0 14px">
+    <label>Nombre<input id="mNom" placeholder="Ej.: menú del día"></label>
+    <label>Calorías (kcal)<input id="mK" type="number" min="0"></label>
+    <label>Proteína (g)<input id="mP" type="number" min="0"></label>
+    <label>Hidratos (g)<input id="mH" type="number" min="0"></label>
+    <label>Grasa (g)<input id="mG" type="number" min="0"></label>
+    <button id="mAdd" style="align-self:end">Añadir</button>
+   </div>
+  </details>
+ </div>
+</div></section>
+
+<style>
+.actrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+@media(max-width:600px){.actrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.actrow label:first-child,.actrow button{grid-column:1/-1}}
+.pasos{margin-top:20px;max-width:340px}
+</style>
+<section id="actividad"><div class="wrap">
+ <div class="sh"><span class="num">3</span><h2>Deporte y pasos</h2></div>
+ <div class="actrow">
+  <label>Deporte<select id="dep"></select></label>
+  <label>Minutos<input type="number" id="dmin" min="0" step="5" inputmode="numeric" placeholder="Ej.: 45"></label>
+  <button class="green" id="dadd">Añadir</button>
+ </div>
+ <div class="list" id="dlist"></div>
+ <label class="pasos">Pasos del día<input type="number" id="pasos" min="0" step="100" inputmode="numeric" placeholder="Ej.: 8000"></label>
+ <p class="mut">Los paseos ya cuentan en los pasos: no los añadas también como deporte.</p>
+</div></section>
+
+<style>
+.calc{display:flex;justify-content:center;padding:8px 0 4px}
+.calc button{font-size:18px;min-height:56px;padding:0 34px;border-radius:30px}
+.res{display:none;margin-top:22px}
+.res.show{display:block}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.big{grid-template-columns:minmax(0,1fr)}}
+.bal{margin-top:16px;background:var(--green);color:#fff;border-radius:18px;padding:20px 22px}
+.bal h3{font-size:clamp(22px,4vw,28px);color:var(--gold)}
+.bal p{margin:8px 0 0}
+.bars{margin-top:18px;display:grid;gap:10px}
+.br{display:grid;grid-template-columns:7em minmax(0,1fr) 8.5em;gap:10px;align-items:center;font-size:14px}
+.tr{height:12px;background:var(--card);border-radius:6px;overflow:hidden}
+.tr i{display:block;height:100%;background:var(--gold);border-radius:6px}
+.tips{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.tips li{background:var(--card);border-radius:14px;padding:12px 16px;border-left:4px solid var(--gold)}
+.tips li.bad{border-left-color:var(--bad)}.tips li.ok{border-left-color:var(--ok)}
+#calcErr{color:var(--bad);font-weight:600;text-align:center;min-height:1.4em;margin-top:10px}
+</style>
+<section id="resultado"><div class="wrap">
+ <div class="sh"><span class="num">4</span><h2>Tu resultado de hoy</h2></div>
+ <div class="calc"><button class="gold" id="calc">Calcular calorías</button></div>
+ <div id="calcErr" role="status"></div>
+ <div class="res" id="res" aria-live="polite">
+  <div class="big">
+   <div class="stat"><b id="rIn">0</b><span>kcal ingeridas</span></div>
+   <div class="stat"><b id="rOut">0</b><span>kcal gastadas</span></div>
+   <div class="stat"><b id="rBal">0</b><span id="rBalL">balance</span></div>
+  </div>
+  <div class="bal"><h3 id="vT"></h3><p id="vP"></p></div>
+  <div class="bars" id="bars"></div>
+  <ul class="tips" id="tips"></ul>
+  <p class="mut" id="desg"></p>
+ </div>
+</div></section>
+
+<style>
+.end{padding:32px 0 40px}
+.end .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.del{background:none;border-color:var(--bad);color:var(--bad)}
+.confirm{display:none;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;background:var(--card);border-radius:14px;padding:12px 16px}
+.confirm.show{display:flex}
+footer{background:var(--green);color:#cfe0d8;padding:24px 0;font-size:14px}
+footer a{color:var(--gold)}
+</style>
+<section class="end"><div class="wrap">
+ <div class="row">
+  <button id="nuevo">Empezar un día nuevo</button>
+  <button class="del" id="borrar">Borrar datos</button>
+  <span class="mut" id="endMsg" role="status"></span>
+ </div>
+ <p class="mut">«Empezar un día nuevo» vacía las comidas, el deporte y los pasos, y conserva tus datos. «Borrar datos» lo elimina todo.</p>
+ <div class="confirm" id="conf"><span>¿Seguro que quieres borrar todos tus datos? No se puede deshacer.</span><button class="del" id="confSi">Sí, borrar todo</button><button id="confNo">Cancelar</button></div>
+</div></section>
+</main>
+<footer><div class="wrap">
+ <p>Tus datos se guardan solo en este navegador: no se envían a ningún servidor. Las calorías son estimaciones orientativas y no sustituyen el consejo de un profesional sanitario o dietista-nutricionista.</p>
+ <p>Productos de marca: <a href="https://world.openfoodfacts.org" rel="noopener">Open Food Facts</a> (licencia ODbL). Basal calculado con la fórmula de Mifflin-St Jeor.</p>
+</div></footer>
+
+<script>
+{
+// Base de alimentos: [nombre, kcal/100, proteína, hidratos, grasa, gramos de la ración, nombre de la ración, unidad g|ml]
+const FOODS=[
+["Pan blanco (barra)",265,8.5,51,1.6,40,"rebanada",'g'],["Pan integral",247,10,41,3.4,40,"rebanada",'g'],["Pan de molde",265,8,47,4,25,"rebanada",'g'],["Pan de molde integral",250,10,41,4,25,"rebanada",'g'],["Tostada con aceite y tomate",260,5,30,13,70,"tostada",'g'],["Pitufo / mollete",265,8.5,51,1.6,70,"unidad",'g'],["Picos / regañás",420,11,70,10,10,"puñado pequeño",'g'],["Croissant",406,8,45,21,60,"unidad",'g'],["Magdalena",420,6,52,21,30,"unidad",'g'],["Galletas María",440,7,74,12,6,"galleta",'g'],["Cereales de desayuno",380,7,84,2,30,"bol",'g'],["Copos de avena",370,13,60,7,40,"ración",'g'],["Churros",390,5,45,21,25,"churro",'g'],["Bizcocho casero",370,6,55,14,60,"porción",'g'],
+["Leche entera",64,3.2,4.7,3.6,200,"vaso",'ml'],["Leche semidesnatada",46,3.2,4.7,1.6,200,"vaso",'ml'],["Leche desnatada",35,3.4,4.9,0.2,200,"vaso",'ml'],["Bebida de avena",45,0.7,7,1.5,200,"vaso",'ml'],["Bebida de soja",38,3.3,2,1.8,200,"vaso",'ml'],["Café solo",2,0.1,0,0,50,"taza",'ml'],["Café con leche entera",45,2.3,3.4,2.4,200,"taza",'ml'],["Café con leche desnatada",25,2.4,3.4,0.1,200,"taza",'ml'],["Cortado",40,2,3,2,80,"taza",'ml'],["Capuchino",42,2.3,4,2,240,"taza",'ml'],["Cacao soluble con leche",80,3.5,11,2.5,250,"taza",'ml'],["Té o infusión",1,0,0.2,0,250,"taza",'ml'],["Azúcar",400,0,100,0,8,"sobre",'g'],
+["Yogur natural",61,3.5,4.7,3.3,125,"unidad",'g'],["Yogur desnatado",40,4.3,5.5,0.1,125,"unidad",'g'],["Yogur griego",130,6,4,10,125,"unidad",'g'],["Yogur griego ligero",65,7,4.5,2,125,"unidad",'g'],["Yogur de sabores azucarado",95,3,14,2.7,125,"unidad",'g'],["Yogur proteico / skyr",62,10,4,0.2,150,"unidad",'g'],["Queso fresco",175,12,3,13,60,"porción",'g'],["Queso fresco batido 0 %",46,8,3.5,0.2,125,"unidad",'g'],["Requesón",98,11,3.4,4.3,100,"ración",'g'],["Queso semicurado",370,25,0.5,30,30,"loncha gruesa",'g'],["Queso curado",420,30,0.5,34,30,"cuña",'g'],["Queso en lonchas",310,20,2,25,20,"loncha",'g'],["Mozzarella",250,18,2,19,60,"ración",'g'],["Mantequilla",740,0.6,0.6,82,10,"porción",'g'],["Natillas",125,3.5,18,4,125,"unidad",'g'],["Flan",125,4,20,3,110,"unidad",'g'],["Helado de nata",210,3.5,24,11,100,"bola grande",'g'],
+["Huevo",143,12.6,0.7,9.5,60,"huevo",'g'],["Clara de huevo",52,11,0.7,0.2,33,"clara",'g'],["Tortilla francesa (1 huevo)",190,12,0.8,15,70,"unidad",'g'],["Tortilla de patatas",190,6.5,14,12,150,"pincho grande",'g'],["Huevo frito",196,13.6,0.8,15,60,"huevo",'g'],["Huevo cocido",155,12.6,1.1,10.6,60,"huevo",'g'],["Revuelto de setas o gambas",160,10,2,12,150,"ración",'g'],
+["Pechuga de pollo a la plancha",165,31,0,3.6,150,"filete",'g'],["Muslo de pollo asado",215,26,0,12,150,"muslo",'g'],["Pollo asado con piel",240,25,0,15,200,"cuarto",'g'],["Pavo (pechuga) a la plancha",135,29,0,1.8,150,"filete",'g'],["Ternera magra a la plancha",170,27,0,7,150,"filete",'g'],["Filete de cerdo (lomo) a la plancha",190,29,0,8,150,"filete",'g'],["Secreto o presa ibérica",330,20,0,28,150,"ración",'g'],["Costillas de cerdo",300,24,0,23,200,"ración",'g'],["Hamburguesa de ternera (carne)",250,20,0,19,120,"unidad",'g'],["Albóndigas en salsa",210,13,8,14,200,"ración",'g'],["Filete empanado",260,20,13,14,150,"filete",'g'],["Carne guisada",160,18,5,7,250,"ración",'g'],["Cordero asado",280,25,0,20,180,"ración",'g'],
+["Jamón serrano",240,31,0,13,30,"3 lonchas",'g'],["Jamón ibérico",370,31,0,27,30,"ración pequeña",'g'],["Jamón cocido / york",110,18,1.5,3.5,40,"2 lonchas",'g'],["Pechuga de pavo en lonchas",100,18,2,2,40,"2 lonchas",'g'],["Chorizo",450,24,2,38,30,"6 rodajas",'g'],["Salchichón",430,26,1,36,30,"6 rodajas",'g'],["Lomo embuchado",250,40,1,9,30,"6 lonchas",'g'],["Salchichas frankfurt",280,12,2,25,50,"unidad",'g'],["Bacon",450,15,1,42,20,"loncha",'g'],["Morcilla",380,14,15,30,60,"porción",'g'],
+["Salmón a la plancha",206,22,0,13,150,"filete",'g'],["Merluza a la plancha",90,18,0,1.8,150,"filete",'g'],["Merluza rebozada",210,14,12,12,150,"ración",'g'],["Bacalao",95,20,0,1,150,"filete",'g'],["Atún fresco a la plancha",145,26,0,4.5,150,"filete",'g'],["Atún en lata al natural",110,25,0,1,60,"lata pequeña escurrida",'g'],["Atún en lata en aceite (escurrido)",190,26,0,9,60,"lata pequeña",'g'],["Sardinas en lata",210,24,0,12,80,"lata",'g'],["Sardinas a la plancha",170,21,0,9,150,"ración",'g'],["Boquerones fritos",240,18,9,15,150,"ración",'g'],["Boquerones en vinagre",180,19,0,11,80,"tapa",'g'],["Dorada o lubina a la plancha",120,20,0,4.5,200,"pieza (limpia)",'g'],["Gambas o langostinos cocidos",90,20,0,1,120,"ración",'g'],["Gambas al ajillo",210,17,1,15,150,"cazuela",'g'],["Calamares a la romana",230,13,15,13,150,"ración",'g'],["Choco o sepia a la plancha",90,17,1,1.5,150,"ración",'g'],["Pulpo a la gallega",160,25,1,6,150,"ración",'g'],["Mejillones al vapor",86,12,3.7,2.2,150,"ración (sin concha)",'g'],["Surimi / palitos de cangrejo",95,8,13,1,60,"4 palitos",'g'],
+["Arroz blanco cocido",130,2.7,28,0.3,150,"plato pequeño",'g'],["Arroz integral cocido",123,2.7,25.6,1,150,"plato pequeño",'g'],["Paella mixta",160,8,22,4.5,350,"plato",'g'],["Paella de marisco",145,9,21,3,350,"plato",'g'],["Arroz con pollo",165,9,22,4.5,350,"plato",'g'],["Pasta cocida",155,5.5,30,1,180,"plato",'g'],["Macarrones con tomate y carne",160,7,20,5.5,300,"plato",'g'],["Espaguetis a la carbonara",230,9,25,10,300,"plato",'g'],["Lasaña",160,9,14,8,300,"ración",'g'],["Pizza (margarita)",250,11,30,9,110,"porción (1/4)",'g'],["Pizza de embutido",280,12,30,12,110,"porción (1/4)",'g'],["Patata cocida",80,2,17,0.1,200,"patata mediana",'g'],["Patatas fritas (caseras)",310,3.5,36,16,150,"ración",'g'],["Patatas fritas de bolsa",540,6,50,35,30,"bolsa pequeña",'g'],["Puré de patata",95,2,14,3.5,200,"ración",'g'],["Patatas bravas",230,3,25,14,200,"ración",'g'],["Cuscús cocido",112,3.8,23,0.2,150,"ración",'g'],["Quinoa cocida",120,4.4,21,1.9,150,"ración",'g'],
+["Lentejas guisadas",110,7,15,2.5,300,"plato",'g'],["Garbanzos cocidos",140,8,20,2.5,150,"ración",'g'],["Cocido / puchero (completo)",150,10,10,8,400,"plato",'g'],["Potaje de garbanzos con espinacas",110,6,14,3,300,"plato",'g'],["Alubias / fabada",150,8,13,7,300,"plato",'g'],["Hummus",230,8,14,16,50,"2 cucharadas colmadas",'g'],
+["Ensalada mixta (sin aliño)",25,1.2,4,0.3,200,"plato",'g'],["Ensalada mixta con atún y huevo (aliñada)",120,7,4,8,300,"plato",'g'],["Ensaladilla rusa",190,4,10,15,150,"ración",'g'],["Gazpacho",45,1,4,3,250,"vaso",'ml'],["Salmorejo",110,2.5,10,7,250,"cuenco",'ml'],["Verduras a la plancha",60,2,7,3,200,"ración",'g'],["Verduras al vapor o cocidas",30,2,5,0.3,200,"ración",'g'],["Pisto",80,1.5,7,5,200,"ración",'g'],["Crema de verduras",50,1.5,6,2.5,300,"plato",'ml'],["Tomate",18,0.9,3.5,0.2,150,"tomate",'g'],["Aguacate",160,2,8.5,15,80,"medio",'g'],["Champiñones salteados",60,3,3,4,150,"ración",'g'],["Sopa de fideos",40,2,6,1,300,"plato",'ml'],
+["Plátano",90,1.1,20,0.3,120,"plátano (sin piel)",'g'],["Manzana",52,0.3,12,0.2,150,"pieza",'g'],["Naranja",47,0.9,10,0.1,180,"pieza (sin piel)",'g'],["Mandarina",53,0.8,12,0.3,70,"pieza",'g'],["Pera",57,0.4,13,0.1,150,"pieza",'g'],["Kiwi",61,1.1,13,0.5,75,"pieza",'g'],["Fresas",32,0.7,7,0.3,150,"cuenco",'g'],["Frutos rojos",45,0.9,9,0.4,100,"puñado grande",'g'],["Uvas",69,0.7,17,0.2,120,"racimo pequeño",'g'],["Melón",34,0.8,8,0.2,250,"tajada",'g'],["Sandía",30,0.6,7.5,0.2,300,"tajada",'g'],["Piña",50,0.5,12,0.1,150,"2 rodajas",'g'],["Melocotón",39,0.9,9.5,0.3,150,"pieza",'g'],["Zumo de naranja natural",45,0.7,10,0.2,200,"vaso",'ml'],["Dátiles",280,2.5,67,0.4,8,"dátil",'g'],
+["Almendras",580,21,9,50,30,"puñado",'g'],["Nueces",650,15,7,65,30,"puñado (6 nueces)",'g'],["Cacahuetes",590,26,12,49,30,"puñado",'g'],["Pistachos",570,20,18,46,30,"puñado (sin cáscara)",'g'],["Crema de cacahuete",600,25,15,50,15,"cucharada",'g'],["Chocolate negro 70 %",580,8,34,42,20,"2 onzas",'g'],["Chocolate con leche",540,7,58,31,20,"2 onzas",'g'],["Aceitunas",145,1,4,15,30,"10 aceitunas",'g'],
+["Aceite de oliva",900,0,0,100,10,"cucharada",'ml'],["Mayonesa",700,1,1,77,15,"cucharada",'g'],["Alioli",750,0.5,1,82,15,"cucharada",'g'],["Kétchup",110,1.2,25,0.2,15,"cucharada",'g'],["Tomate frito",80,1.5,10,3.5,50,"2 cucharadas",'g'],["Miel",320,0.3,80,0,15,"cucharada",'g'],["Mermelada",250,0.4,60,0.1,15,"cucharada",'g'],["Crema de cacao (tipo Nocilla/Nutella)",540,6,57,31,15,"cucharada",'g'],
+["Croquetas",230,7,20,13,35,"croqueta",'g'],["Empanadilla",300,8,30,16,60,"unidad",'g'],["Empanada gallega",290,9,30,15,150,"porción",'g'],["Sándwich mixto",270,14,26,12,130,"unidad",'g'],["Bocadillo de jamón serrano",250,14,35,6,180,"bocadillo",'g'],["Bocadillo de tortilla",230,8,30,9,220,"bocadillo",'g'],["Hamburguesa completa con pan",250,13,22,12,220,"unidad",'g'],["Kebab",215,12,20,10,350,"unidad",'g'],["Nuggets de pollo",290,15,17,18,20,"nugget",'g'],["Sushi (variado)",150,6,25,3,30,"pieza",'g'],["Tapa de pescaíto frito",250,17,10,16,150,"ración",'g'],["Flamenquín",290,16,18,17,150,"unidad",'g'],
+["Agua",0,0,0,0,250,"vaso",'ml'],["Refresco de cola",42,0,10.6,0,330,"lata",'ml'],["Refresco sin azúcar (zero/light)",1,0,0,0,330,"lata",'ml'],["Refresco de naranja o limón",40,0,10,0,330,"lata",'ml'],["Bebida isotónica",25,0,6,0,500,"botella",'ml'],["Cerveza",43,0.5,3.5,0,200,"caña",'ml'],["Cerveza sin alcohol",20,0.3,4.5,0,330,"botellín",'ml'],["Vino tinto",85,0.1,2.6,0,150,"copa",'ml'],["Vino blanco",82,0.1,2.6,0,150,"copa",'ml'],["Tinto de verano",50,0,6,0,300,"vaso",'ml'],["Cava o espumoso",80,0.2,2,0,120,"copa",'ml'],["Gin-tonic",80,0,7,0,350,"copa",'ml'],["Ron o whisky con refresco de cola",90,0,10,0,350,"copa",'ml'],["Batido de proteínas (con agua)",120,24,3,1.5,1,"cacito de 30 g",'u']
+];
+// Deportes: [nombre, MET]
+const SPORTS=[["Fuerza / pesas (moderado)",3.5],["Fuerza / pesas (intenso)",6],["Correr suave (8 km/h)",8.3],["Correr (10 km/h)",9.8],["Correr rápido (12 km/h)",11.5],["Bicicleta de paseo",4],["Bicicleta intensa / montaña",8],["Spinning / bici estática intensa",8.5],["Elíptica",5],["Remo (máquina)",7],["Natación suave",6],["Natación intensa",9.8],["HIIT / crossfit",8],["Zumba / baile",6.5],["Aeróbic / step",7],["Pilates",3],["Yoga",2.5],["Pádel",6],["Tenis",7.3],["Fútbol",7],["Baloncesto",6.5],["Senderismo (montaña)",6],["Golf (andando)",4.8],["Patinaje",7],["Boxeo / artes marciales",9],["Tareas de casa intensas / jardín",3.5]];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:0};
+const fmt=v=>Math.round(v).toLocaleString('es-ES');
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const KEY='contador-calorias-v1';
+let S={datos:{nac:'',sexo:'',peso:'',alt:'',obj:'perder'},comidas:[],deportes:[],pasos:''};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&typeof v==='object')S={...S,...v,datos:{...S.datos,...(v.datos||{})}}}catch(e){}
+const guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+// ---------- 1. datos ----------
+function edad(s){if(!s)return 0;const[y,m,d]=s.split('-').map(Number),h=new Date();let e=h.getFullYear()-y;if(h.getMonth()+1<m||(h.getMonth()+1===m&&h.getDate()<d))e--;return e}
+function perfil(){const d=S.datos,e=edad(d.nac),p=num(d.peso),a=num(d.alt);
+ if(!d.nac||!d.sexo||!p||!a)return null;if(e<15||e>100||p<30||p>250||a<120||a>230)return{err:true};
+ const tmb=10*p+6.25*a-5*e+(d.sexo==='h'?5:-161);return{e,p,a,tmb,base:tmb*1.15,imc:p/((a/100)**2),sexo:d.sexo,obj:d.obj}}
+function pintaDatos(){const d=S.datos;$('nac').value=d.nac;$('peso').value=d.peso;$('alt').value=d.alt;$('obj').value=d.obj;document.querySelectorAll('[name=sexo]').forEach(r=>r.checked=r.value===d.sexo);refrescaPerfil()}
+function refrescaPerfil(){const p=perfil();$('datErr').textContent='';
+ if(!p||p.err){$('tmb').textContent='—';$('base').textContent='—';$('imc').textContent='—';$('imcl').textContent='índice de masa corporal';if(p&&p.err)$('datErr').textContent='Revisa los datos: edad entre 15 y 100 años, peso entre 30 y 250 kg y altura entre 120 y 230 cm.';else $('datErr').textContent='Rellena tu fecha de nacimiento, sexo, peso y altura para calcular tu metabolismo basal.';return}
+ $('tmb').textContent=fmt(p.tmb);$('base').textContent=fmt(p.base);$('imc').textContent=p.imc.toFixed(1).replace('.',',');
+ $('imcl').textContent='IMC: '+(p.imc<18.5?'bajo peso':p.imc<25?'peso normal':p.imc<30?'sobrepeso':'obesidad')+' ('+p.e+' años)'}
+['nac','peso','alt','obj'].forEach(k=>$(k).addEventListener('input',()=>{S.datos[k]=$(k).value;guardar();refrescaPerfil()}));
+document.querySelectorAll('[name=sexo]').forEach(r=>r.addEventListener('change',()=>{S.datos.sexo=r.value;guardar();refrescaPerfil()}));
+
+// ---------- 2. comidas ----------
+let sel=null,sugIx=-1,sugList=[];
+const toFood=a=>({n:a[0],k:a[1],p:a[2],h:a[3],g:a[4],rg:a[5],rn:a[6],u:a[7]});
+const ALL=FOODS.map(toFood);
+function buscar(q){const t=norm(q).trim();if(!t)return[];const ws=t.split(/\s+/);
+ return ALL.map(f=>{const n=norm(f.n);let s=0;for(const w of ws){const i=n.indexOf(w);if(i<0)return null;s+=i===0?0:i}return[s,f]}).filter(Boolean).sort((a,b)=>a[0]-b[0]||a[1].n.length-b[1].n.length).slice(0,10).map(x=>x[1])}
+function pintaSug(){const box=$('sug');if(!sugList.length){box.style.display='none';$('q').setAttribute('aria-expanded','false');return}
+ box.innerHTML=sugList.map((f,i)=>'<button type="button" role="option" data-i="'+i+'" class="'+(i===sugIx?'on':'')+'"><span>'+esc(f.n)+'</span><small>'+fmt(f.k)+(f.u==='u'?' kcal/'+esc(f.rn):' kcal/100 '+(f.u==='ml'?'ml':'g'))+'</small></button>').join('');box.style.display='block';$('q').setAttribute('aria-expanded','true')}
+function elegir(f){sel=f;$('q').value=f.n;sugList=[];pintaSug();
+ const opts=f.u==='u'?[['r',f.rn]]:[['r',f.rn+' ('+f.rg+' '+(f.u==='ml'?'ml':'g')+')'],[f.u,f.u==='ml'?'mililitros':'gramos']];
+ $('uni').innerHTML=opts.map(([v,l])=>'<option value="'+v+'">'+esc(l)+'</option>').join('');$('cant').value=1;pickInfo()}
+function cantidadG(){const c=num($('cant').value);return $('uni').value==='r'?c*sel.rg:c}
+function pickInfo(){if(!sel){$('pick').textContent='Elige un alimento de la lista para ver sus calorías.';return}
+ const kc=sel.u==='u'?sel.k*num($('cant').value):sel.k*cantidadG()/100;$('pick').innerHTML='<b>'+esc(sel.n)+'</b>: '+fmt(kc)+' kcal'}
+$('q').addEventListener('input',()=>{sel=null;sugList=buscar($('q').value);sugIx=-1;pintaSug();$('uni').innerHTML='';pickInfo()});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!sugList.length&&!sel){sugList=buscar($('q').value);sugIx=-1}if(!sugList.length)return;if(e.key==='ArrowDown'){sugIx=(sugIx+1)%sugList.length;pintaSug();e.preventDefault()}else if(e.key==='ArrowUp'){sugIx=(sugIx-1+sugList.length)%sugList.length;pintaSug();e.preventDefault()}else if(e.key==='Enter'){elegir(sugList[Math.max(sugIx,0)]);e.preventDefault()}else if(e.key==='Escape'){sugList=[];pintaSug()}});
+$('sug').addEventListener('mousedown',e=>e.preventDefault());
+$('sug').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)elegir(sugList[+b.dataset.i])});
+$('q').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('q')){sugList=[];pintaSug()}},150));
+$('cant').addEventListener('input',()=>sel&&pickInfo());$('uni').addEventListener('change',()=>sel&&pickInfo());
+const horaComida=()=>{const h=new Date().getHours();return h<11?'Desayuno':h<13?'Media mañana':h<17?'Almuerzo':h<20?'Merienda':'Cena'};
+$('meal').value=horaComida();
+function addComida(o){S.comidas.push({...o,id:Date.now()+Math.random(),meal:$('meal').value});guardar();pintaComidas();ocultaRes()}
+$('add').addEventListener('click',()=>{
+ if(!sel){const l=buscar($('q').value);if(l.length===1)elegir(l[0]);else{$('pick').textContent=l.length?'Elige uno de la lista.':'No está en la lista: búscalo como producto de marca o añádelo a mano.';return}}
+ const c=num($('cant').value);if(c<=0){$('pick').textContent='Indica una cantidad mayor que 0.';return}
+ let f,txt;if(sel.u==='u'){f=c;txt=c+' × '+sel.rn}else{const g=cantidadG();f=g/100;txt=$('uni').value==='r'?(c+' × '+sel.rn+' ('+fmt(g)+' '+(sel.u==='ml'?'ml':'g')+')'):fmt(g)+' '+(sel.u==='ml'?'ml':'g')}
+ addComida({n:sel.n,cant:txt,k:sel.k*f,p:sel.p*f,h:sel.h*f,g:sel.g*f});sel=null;$('q').value='';$('uni').innerHTML='';$('cant').value=1;pickInfo();$('q').focus()});
+const MEALS=['Desayuno','Media mañana','Almuerzo','Merienda','Cena'];
+function pintaComidas(){const el=$('list');if(!S.comidas.length){el.innerHTML='<p class="empty">Todavía no has apuntado nada hoy.</p>';return}
+ el.innerHTML=MEALS.map(m=>{const its=S.comidas.filter(c=>c.meal===m);if(!its.length)return'';const t=its.reduce((a,c)=>a+c.k,0);
+  return'<div class="meal"><h3><span>'+m+'</span><span>'+fmt(t)+' kcal</span></h3>'+its.map(c=>'<div class="it"><span>'+esc(c.n)+'</span><span class="k">'+fmt(c.k)+' kcal</span><button type="button" data-del="'+c.id+'" aria-label="Quitar '+esc(c.n)+'">✕</button><span class="v">'+esc(c.cant)+' · P '+Math.round(c.p)+' g · H '+Math.round(c.h)+' g · G '+Math.round(c.g)+' g</span></div>').join('')+'</div>'}).join('')}
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;S.comidas=S.comidas.filter(c=>String(c.id)!==b.dataset.del);guardar();pintaComidas();ocultaRes()});
+// a mano
+$('mAdd').addEventListener('click',()=>{const n=$('mNom').value.trim(),k=num($('mK').value);if(!n||!k)return;addComida({n,cant:'a mano',k,p:num($('mP').value),h:num($('mH').value),g:num($('mG').value)});['mNom','mK','mP','mH','mG'].forEach(i=>$(i).value='')});
+// Open Food Facts
+let offList=[];
+async function offBuscar(){const q=$('offq').value.trim();if(!q)return;const box=$('offres');box.innerHTML='<p class="mut">Buscando…</p>';
+ try{const r=await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=12&lc=es&fields=product_name,product_name_es,brands,nutriments,serving_quantity');
+  if(!r.ok)throw new Error(r.status);const j=await r.json();
+  offList=(j.products||[]).map(p=>{const n=p.nutriments||{};return{n:(p.product_name_es||p.product_name||'').trim(),b:String(p.brands||'').split(',')[0].trim(),k:num(n['energy-kcal_100g']),p:num(n.proteins_100g),h:num(n.carbohydrates_100g),g:num(n.fat_100g),s:num(p.serving_quantity)}}).filter(p=>p.n&&p.k>0).slice(0,8);
+  box.innerHTML=offList.length?offList.map((p,i)=>'<div style="display:grid;grid-template-columns:minmax(0,1fr) 6.5em auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)"><span><b>'+esc(p.n)+'</b>'+(p.b?' · '+esc(p.b):'')+'<br><span class="mut">'+fmt(p.k)+' kcal/100 g · P '+Math.round(p.p)+' · H '+Math.round(p.h)+' · G '+Math.round(p.g)+'</span></span><input type="number" min="0" step="any" value="'+(p.s||100)+'" data-og="'+i+'" aria-label="Gramos"><button type="button" data-oa="'+i+'">Añadir</button></div>').join('')+'<p class="mut">Indica los gramos o mililitros que has tomado.</p>':'<p class="mut">Sin resultados. Prueba con otras palabras o añádelo a mano.</p>'}
+ catch(e){box.innerHTML='<p class="mut">No se ha podido conectar con Open Food Facts. Revisa tu conexión o añádelo a mano.</p>'}}
+$('offbtn').addEventListener('click',offBuscar);$('offq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();offBuscar()}});
+$('offres').addEventListener('click',e=>{const b=e.target.closest('[data-oa]');if(!b)return;const i=+b.dataset.oa,p=offList[i],g=num($('offres').querySelector('[data-og="'+i+'"]').value);if(!g)return;const f=g/100;
+ addComida({n:p.n+(p.b?' ('+p.b+')':''),cant:fmt(g)+' g',k:p.k*f,p:p.p*f,h:p.h*f,g:p.g*f});b.textContent='Añadido ✓'});
+
+// ---------- 3. actividad ----------
+$('dep').innerHTML=SPORTS.map((s,i)=>'<option value="'+i+'">'+esc(s[0])+'</option>').join('');
+const kcalDep=d=>{const p=perfil();return p&&!p.err?(d.met-1)*p.p*d.min/60:0};
+function pasosKcal(){const p=perfil();if(!p||p.err)return 0;const zancada=p.a*(p.sexo==='h'?0.415:0.413)/100;return num(S.pasos)*zancada/1000*0.5*p.p}
+function pintaDep(){const el=$('dlist');el.innerHTML=S.deportes.length?S.deportes.map(d=>'<div class="it"><span>'+esc(d.n)+'</span><span class="k">'+(perfil()&&!perfil().err?fmt(kcalDep(d))+' kcal':'')+'</span><button type="button" data-dd="'+d.id+'" aria-label="Quitar '+esc(d.n)+'">✕</button><span class="v">'+d.min+' minutos</span></div>').join(''):'<p class="empty">Sin deporte apuntado.</p>';$('pasos').value=S.pasos}
+$('dadd').addEventListener('click',()=>{const s=SPORTS[+$('dep').value],m=num($('dmin').value);if(!m)return;S.deportes.push({id:Date.now()+Math.random(),n:s[0],met:s[1],min:m});$('dmin').value='';guardar();pintaDep();ocultaRes()});
+$('dlist').addEventListener('click',e=>{const b=e.target.closest('[data-dd]');if(!b)return;S.deportes=S.deportes.filter(d=>String(d.id)!==b.dataset.dd);guardar();pintaDep();ocultaRes()});
+$('pasos').addEventListener('input',()=>{S.pasos=$('pasos').value;guardar();ocultaRes()});
+
+// ---------- 4. resultado ----------
+const ocultaRes=()=>{$('res').classList.remove('show');$('calcErr').textContent=''};
+$('calc').addEventListener('click',()=>{
+ const p=perfil();$('calcErr').textContent='';
+ if(!p||p.err){$('calcErr').textContent='Primero completa tus datos en el paso 1.';$('datos').scrollIntoView();return}
+ if(!S.comidas.length){$('calcErr').textContent='Apunta al menos una comida en el paso 2.';return}
+ const T=S.comidas.reduce((a,c)=>({k:a.k+c.k,p:a.p+c.p,h:a.h+c.h,g:a.g+c.g}),{k:0,p:0,h:0,g:0});
+ const dep=S.deportes.reduce((a,d)=>a+kcalDep(d),0),pas=pasosKcal(),out=p.base+dep+pas,bal=T.k-out;
+ const target={perder:out-450,mantener:out,ganar:out+300}[p.obj];
+ const protObj=p.p*(p.obj==='mantener'?1.2:1.6),grasaPct=T.k?T.g*9/T.k*100:0,pasos=num(S.pasos);
+ $('rIn').textContent=fmt(T.k);$('rOut').textContent=fmt(out);$('rBal').textContent=(bal>0?'+':'')+fmt(Math.abs(bal));
+ $('rBalL').textContent=bal<0?'kcal de déficit':bal>0?'kcal de superávit':'kcal: equilibrio';
+ let v;const def=-bal;
+ if(p.obj==='perder'){
+  if(T.k<p.tmb)v=['Has comido muy poco','Si aún te faltan comidas por apuntar, añádelas y vuelve a calcular. Si no, estás por debajo de tu metabolismo basal ('+fmt(p.tmb)+' kcal). Comer tan poco hace perder músculo y frena el metabolismo: mañana sube hasta unas '+fmt(target)+' kcal.'];
+  else if(def<0)v=['Superávit: hoy no has perdido grasa','Has comido '+fmt(bal)+' kcal más de las que has gastado. Compénsalo poco a poco: mañana y pasado, unas 200–300 kcal menos o algo más de movimiento.'];
+  else if(def<300)v=['Déficit pequeño','Vas bien encaminada, pero con '+fmt(def)+' kcal de déficit la pérdida será lenta. El punto ideal está entre 300 y 600.'];
+  else if(def<=650)v=['¡Día en objetivo!','Un déficit de '+fmt(def)+' kcal es justo lo que buscas para perder grasa sin perder músculo. Así se pierde algo menos de medio kilo a la semana.'];
+  else v=['Déficit demasiado grande','Con '+fmt(def)+' kcal de déficit corres el riesgo de perder músculo y pasar hambre. Mejor comer algo más, sobre todo proteína.'];
+ }else if(p.obj==='mantener'){
+  v=Math.abs(bal)<=200?['¡Equilibrio perfecto!','Has comido prácticamente lo que has gastado: tu peso se mantiene.']:bal>0?['Algo por encima','Has comido '+fmt(bal)+' kcal de más. Un día suelto no pasa nada; si se repite, el peso subirá.']:['Algo por debajo','Has comido '+fmt(def)+' kcal menos de lo que gastas. Si se repite, perderás peso.'];
+ }else{
+  v=bal>=150&&bal<=500?['¡Bien para ganar músculo!','Un superávit de '+fmt(bal)+' kcal, junto con el entrenamiento de fuerza, ayuda a ganar músculo con poca grasa.']:bal<150?['Te falta comer','Para ganar músculo necesitas comer algo más de lo que gastas: unas '+fmt(target)+' kcal al día.']:['Superávit demasiado alto','Con '+fmt(bal)+' kcal de más ganarás también grasa. Apunta a unas 300 kcal por encima de tu gasto.'];
+ }
+ $('vT').textContent=v[0];$('vP').textContent=v[1];
+ const B=[['Calorías',T.k,target,'kcal'],['Proteína',T.p,protObj,'g'],['Hidratos',T.h,target*0.45/4,'g'],['Grasa',T.g,target*0.3/9,'g']];
+ $('bars').innerHTML=B.map(([l,x,o,u])=>'<div class="br"><span>'+l+'</span><span class="tr"><i style="width:'+Math.min(100,o?x/o*100:0)+'%"></i></span><span>'+fmt(x)+' / '+fmt(o)+' '+u+'</span></div>').join('');
+ const tips=[];
+ tips.push(T.p>=protObj*0.9?['ok','Proteína: '+fmt(T.p)+' g, bien. Ayuda a conservar el músculo y a saciarte.']:['bad','Proteína: '+fmt(T.p)+' g de unos '+fmt(protObj)+' g recomendados. Añade huevos, pescado, pollo, legumbres o yogur proteico, repartidos en cada comida.']);
+ if(grasaPct>40)tips.push(['bad','La grasa supone el '+Math.round(grasaPct)+' % de tus calorías. Modera fritos, embutidos, quesos curados y salsas; prioriza aceite de oliva, pescado azul y frutos secos con medida.']);
+ if(T.h>0&&T.h*4/T.k>0.6)tips.push(['','Más del 60 % de tus calorías vienen de hidratos. Cambia parte del pan, la pasta o los dulces por verdura y proteína.']);
+ if(!S.deportes.length&&pasos<6000)tips.push(['bad','Hoy te has movido poco'+(pasos?' ('+fmt(pasos)+' pasos)':'')+'. Intenta llegar a 7.000–10.000 pasos: un paseo de 30 minutos suma unos 3.500.']);
+ else if(pasos>=10000)tips.push(['ok',fmt(pasos)+' pasos: ¡muy bien! Moverte a diario es lo que más suma al gasto.']);
+ if(p.obj!=='mantener'&&!S.deportes.some(d=>/Fuerza|HIIT|crossfit/i.test(d.n)))tips.push(['','Incluye entrenamiento de fuerza 2–4 días por semana: es clave para '+(p.obj==='perder'?'perder grasa sin perder músculo':'ganar músculo')+'.']);
+ const alc=S.comidas.filter(c=>/vino|cerveza(?! sin)|cava|tinto de verano|gin|ron|whisky/i.test(c.n)).reduce((a,c)=>a+c.k,0);
+ if(alc>150)tips.push(['','El alcohol te ha aportado unas '+fmt(alc)+' kcal sin ningún nutriente.']);
+ if(p.obj==='perder'&&def>=0&&def<=650&&T.p>=protObj*0.9)tips.push(['ok','Sigue así mañana: la constancia es lo que da resultados.']);
+ $('tips').innerHTML=tips.map(([c,t])=>'<li class="'+c+'">'+esc(t)+'</li>').join('');
+ $('desg').textContent='Gasto: '+fmt(p.base)+' kcal de basal y vida diaria + '+fmt(dep)+' kcal de deporte + '+fmt(pas)+' kcal de pasos. Recomendado para tu objetivo: unas '+fmt(target)+' kcal.';
+ $('res').classList.add('show');$('res').scrollIntoView({block:'start'});
+});
+
+// ---------- borrar ----------
+$('nuevo').addEventListener('click',()=>{S.comidas=[];S.deportes=[];S.pasos='';guardar();pintaComidas();pintaDep();ocultaRes();$('meal').value=horaComida();$('endMsg').textContent='Día nuevo listo. Tus datos se mantienen.'});
+$('borrar').addEventListener('click',()=>{$('conf').classList.add('show');$('confNo').focus()});
+$('confNo').addEventListener('click',()=>$('conf').classList.remove('show'));
+$('confSi').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}S={datos:{nac:'',sexo:'',peso:'',alt:'',obj:'perder'},comidas:[],deportes:[],pasos:''};pintaDatos();pintaComidas();pintaDep();ocultaRes();$('conf').classList.remove('show');$('endMsg').textContent='Todos los datos se han borrado.';scrollTo({top:0})});
+
+pintaDatos();pintaComidas();pintaDep();
+}
+</script>
+</body>
+</html>
